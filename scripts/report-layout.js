@@ -110,15 +110,17 @@ module.exports=function render(content,output){
   doc.text(String(sectionPages[index]-2),R-38,y,{width:38,align:'right',goTo:'section-'+index});
   doc.moveTo(L,y+25).lineTo(R,y+25).lineWidth(.4).strokeColor('#cedbd3').stroke();
  });
- const frontPages = ['i','ii'];
- const pageLabels = doc.ref({Nums:[0,{S:'r'},frontPages.length,{S:'D'}]});
+ const frontPageCount = 2;
+ const pageLabels = doc.ref({Nums:[0,{S:'r'},frontPageCount,{S:'D'}]});
  pageLabels.end();
  doc._root.data.PageLabels = pageLabels;
  for(let index=0;index<pages.count;index++){
   doc.switchToPage(index);
-  const number = frontPages[index] || String(index-frontPages.length+1);
+
   doc.font('Body').fontSize(9).fillColor('#52635c');
   if(index>0)doc.text('Academic certificates  /  Team 4',L,804,{lineBreak:false});
+  if(index<frontPageCount)continue;
+  const number = String(index-frontPageCount+1);
   doc.text(number,R-doc.widthOfString(number),804,{lineBreak:false});
  }
  doc.end();console.log('Generated',output,'—',pages.count,'pages');
