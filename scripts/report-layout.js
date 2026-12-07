@@ -28,14 +28,37 @@ module.exports=function render(content,output){
  }
  function box(x,y,w,h,label,size=10){doc.roundedRect(x,y,w,h,4).fillAndStroke('#eef3ed','#bfcec2');doc.font('Bold').fontSize(size).fillColor('#17392c').text(label,x+7,y+10,{width:w-14,align:'center'});}
  function arrow(x1,y1,x2,y2){doc.moveTo(x1,y1).lineTo(x2,y2).strokeColor('#5a7869').lineWidth(.8).stroke();const a=Math.atan2(y2-y1,x2-x1),n=5;doc.moveTo(x2,y2).lineTo(x2-n*Math.cos(a-.5),y2-n*Math.sin(a-.5)).moveTo(x2,y2).lineTo(x2-n*Math.cos(a+.5),y2-n*Math.sin(a+.5)).stroke();}
- page(content.sections[0]);heading(content.title);small('Nguyen Ba Thien — 29211164940  |  Nguyen Dang Thinh — 29210258195');
+ // The cover follows the submitted DS 441 A title-page layout.
+ doc.addPage();
+ const serif=process.platform==='win32'?['C:/Windows/Fonts/times.ttf','C:/Windows/Fonts/timesbd.ttf']:['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'];
+ function centered(value,y,size,bold=false){doc.font(serif[bold?1:0]).fontSize(size).fillColor('black').text(value,L,y,{width:W,align:'center'});}
+ centered('DUY TAN UNIVERSITY',94,17,true);centered('Da Nang',124,14);
+ centered('DS 441 A – Blockchain: Theory & Practices',185,14);
+ centered('NFT Academic Certificate',267,27,true);centered('Issuance and Verification',300,27,true);
+ centered('Team 4 – Project 3',355,14,true);
+ function memberRow(name,id,y,bold=false){
+  doc.font(serif[bold?1:0]).fontSize(12).text(name,185,y,{lineBreak:false}).text(id,331,y,{lineBreak:false});
+ }
+ memberRow('Member','Student ID',421,true);
+ doc.moveTo(180,438).lineTo(411,438).lineWidth(.4).stroke();
+ memberRow('Nguyễn Bá Thiện','29211164940',442);memberRow('Nguyễn Đăng Thịnh','29210258195',459);
+ centered('November 28, 2026',746,14);
+ page('Table of Contents');
+ const sectionPages=[];
+ function section(index,newPage=true){
+  if(newPage)page(content.sections[index]);
+  else {doc.font('Bold').fontSize(20).fillColor('black').text(content.sections[index],L,doc.y,{width:W});doc.moveDown(.65);}
+  sectionPages[index]=doc.bufferedPageRange().count;
+  doc.addNamedDestination('section-'+index,'XYZ',null,doc.y-45,null);
+ }
+ section(0);heading(content.title);small('Nguyen Ba Thien — 29211164940  |  Nguyen Dang Thinh — 29210258195');
  text(content.intro);text(content.scope);small(content.tech);figure('docs/ui-overview.png',content.overviewCaption,220);text(content.team,9.5);
- page(content.sections[1]);text(content.designIntro);
+ section(1);text(content.designIntro);
  table(content.roleHeaders,content.roles,[88,419],9);
  heading(content.storageTitle);text(content.storage,9.5);
  table(content.apiHeaders,content.apis,[205,302],8.7);
  text(content.metadata,9.5);
- page(content.sections[2]);text(content.diagramIntro,9.5);
+ section(2);text(content.diagramIntro,9.5);
  let y=doc.y;box(L,y,225,35,'ERC721');box(326,y,225,35,'AccessControl');arrow(156,y+35,297,y+65);arrow(438,y+35,297,y+65);
  box(150,y+65,295,86,'AcademicCertificate\nCertificate + immutable URI + student index\nissue / revoke / get / verify',10);doc.y=y+160;small(content.classCaption);
  y=doc.y+2;box(L,y,135,43,'Not issued');box(230,y,135,43,'Active');box(416,y,135,43,'Revoked');arrow(179,y+21,230,y+21);arrow(365,y+21,416,y+21);doc.font('Body').fontSize(7).fillColor('#193b2c').text('issue',181,y+5,{width:46,align:'center'}).text('revoke',368,y+5,{width:45,align:'center'});doc.y=y+53;small(content.stateCaption);
@@ -43,11 +66,11 @@ module.exports=function render(content,output){
  xs.forEach((x,i)=>{doc.font('Bold').fontSize(8.4).fillColor('#193b2c').text(labels[i],x-44,y,{width:88,align:'center'});doc.moveTo(x,y+24).lineTo(x,y+242).dash(3,{space:3}).strokeColor('#b8c7bf').stroke().undash();});
  const flows=[[0,1,'1. Input student and metadata'],[1,1,'2. Save JSON; fill URI; fetch and hash'],[1,2,'3. Request issueCertificate signature'],[2,3,'4. Signed transaction; enforce role; mint'],[3,1,'5. Receipt + CertificateIssued tokenId'],[0,1,'6. Look up token / select comparison JSON'],[1,3,'7. eth_call getCertificate / verify'],[3,1,'8. Return revoked + hash comparison']];
  flows.forEach(([a,b,label],i)=>{const yy=y+42+i*25;if(a!==b)arrow(xs[a],yy,xs[b],yy);else{doc.circle(xs[a],yy,3).fill('#5a7869');}doc.font('Body').fontSize(8).fillColor('#142e24').text(label,L+8,yy-12,{width:W-16,align:'center'});});doc.y=y+253;small(content.sequenceCaption);
- page(content.sections[3]);text(content.securityIntro,9.5);
+ section(3);text(content.securityIntro,9.5);
  table(content.securityHeaders,content.securityRows,[110,397],8.4);
  figure('docs/evidence/certificate-valid.png',content.validCaption,132,true);
  figure('docs/evidence/certificate-tampered.png',content.tamperedCaption,132,true);
- page(content.sections[4]);text(content.testIntro,9.5);
+ section(4);text(content.testIntro,9.5);
  table(content.testHeaders,content.testGroups,[347,60,100],8.6);
  const hardhat=fs.readFileSync('docs/test-hardhat.txt','utf8').match(/\d+ passing[^\r\n]*/)?.[0];
  const ganache=fs.readFileSync('docs/test-results.txt','utf8').match(/\d+ passing[^\r\n]*/)?.[0];
@@ -57,14 +80,22 @@ module.exports=function render(content,output){
  figure('docs/evidence/test-log.png',content.testLogCaption,118);
  figure('docs/evidence/certificate-revoked.png',content.revokedCaption,130,true);
  text(content.manual,9.1);
- page(content.sections[5]);text(content.gasMethod,9.4);
+ section(5);text(content.gasMethod,9.4);
  const off=JSON.parse(fs.readFileSync('docs/gas-unoptimized.json')),on=JSON.parse(fs.readFileSync('docs/gas-optimized.json'));
  table(content.gasHeaders,on.map(r=>{const b=off.find(x=>x.operation===r.operation);return [r.operation,Number(b.gasUsed).toLocaleString('en-US'),Number(r.gasUsed).toLocaleString('en-US'),((Number(b.gasUsed)-Number(r.gasUsed))/Number(b.gasUsed)*100).toFixed(2)+'%'];}),[153,118,118,118],8.8);
  figure('docs/evidence/gas-deploy.png',content.gasCaption,75);
  text(content.gasAnalysis,9.1);small(content.gasBoundary);
- heading(content.sections[6]);text(content.conclusion,9.2);
- heading(content.sections[7]);for(const [label,url]of content.references){doc.font('Body').fontSize(7.6).fillColor('#213e31').text(label,L,doc.y,{width:W,link:url});doc.moveDown(.3);}
- const pages=doc.bufferedPageRange();if(pages.count!==6||doc.y>782)throw Error(`Report layout overflow: ${pages.count} pages, final y ${doc.y}`);
- for(let i=0;i<pages.count;i++){doc.switchToPage(i);doc.font('Body').fontSize(8).fillColor('#6c7c73').text(`Academic certificates  /  Team 4                                                          ${i+1} / 6`,L,804,{lineBreak:false});}
- doc.end();console.log('Generated',output,'— 6 pages, 8 sections');
+ section(6);text(content.conclusion);doc.moveDown(1);
+ section(7,false);for(const [label,url]of content.references){doc.font('Body').fontSize(10).fillColor('#213e31').text(label,L,doc.y,{width:W,link:url});doc.moveDown(.8);}
+ const pages=doc.bufferedPageRange();
+ if(doc.y>782)throw Error('Report layout overflow on final page');
+ doc.switchToPage(1);
+ content.sections.forEach((name,index)=>{
+  const y=140+42*index;
+  doc.font('Body').fontSize(12).fillColor('#172d27').text(name,L,y,{width:W-50,goTo:'section-'+index});
+  doc.text(String(sectionPages[index]),R-38,y,{width:38,align:'right',goTo:'section-'+index});
+  doc.moveTo(L,y+25).lineTo(R,y+25).lineWidth(.4).strokeColor('#cedbd3').stroke();
+ });
+ for(let i=1;i<pages.count;i++){doc.switchToPage(i);doc.font('Body').fontSize(8).fillColor('#6c7c73').text('Academic certificates  /  Team 4',L,804,{lineBreak:false}).text((i+1)+' / '+pages.count,R-40,804,{lineBreak:false});}
+ doc.end();console.log('Generated',output,'—',pages.count,'pages');
 };
