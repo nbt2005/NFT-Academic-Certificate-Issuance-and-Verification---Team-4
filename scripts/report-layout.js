@@ -107,9 +107,19 @@ module.exports=function render(content,output){
  content.sections.forEach((name,index)=>{
   const y=140+42*index;
   doc.font('Body').fontSize(12).fillColor('#172d27').text(name,L,y,{width:W-50,goTo:'section-'+index});
-  doc.text(String(sectionPages[index]),R-38,y,{width:38,align:'right',goTo:'section-'+index});
+  doc.text(String(sectionPages[index]-2),R-38,y,{width:38,align:'right',goTo:'section-'+index});
   doc.moveTo(L,y+25).lineTo(R,y+25).lineWidth(.4).strokeColor('#cedbd3').stroke();
  });
- for(let i=1;i<pages.count;i++){doc.switchToPage(i);doc.font('Body').fontSize(8).fillColor('#6c7c73').text('Academic certificates  /  Team 4',L,804,{lineBreak:false}).text((i+1)+' / '+pages.count,R-40,804,{lineBreak:false});}
+ const frontPages = ['i','ii'];
+ const pageLabels = doc.ref({Nums:[0,{S:'r'},frontPages.length,{S:'D'}]});
+ pageLabels.end();
+ doc._root.data.PageLabels = pageLabels;
+ for(let index=0;index<pages.count;index++){
+  doc.switchToPage(index);
+  const number = frontPages[index] || String(index-frontPages.length+1);
+  doc.font('Body').fontSize(9).fillColor('#52635c');
+  if(index>0)doc.text('Academic certificates  /  Team 4',L,804,{lineBreak:false});
+  doc.text(number,R-doc.widthOfString(number),804,{lineBreak:false});
+ }
  doc.end();console.log('Generated',output,'—',pages.count,'pages');
 };
